@@ -1,0 +1,18 @@
+#!/bin/bash
+# Install or update the server side: Linux user, database, folders and services. Safe to repeat.
+# nginx and the publish command are in ~/projects/jortdev/ops.
+set -euo pipefail
+cd "$(dirname "$(readlink -f "$0")")"
+
+id vocabulaire &>/dev/null || sudo useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin vocabulaire
+[ "$(sudo -u postgres psql -Atc "select count(*) from pg_roles where rolname = 'vocabulaire'")" = 1 ] ||
+	sudo -u postgres createuser vocabulaire
+[ "$(sudo -u postgres psql -Atc "select count(*) from pg_database where datname = 'vocabulaire'")" = 1 ] ||
+	sudo -u postgres createdb -O vocabulaire vocabulaire
+
+sudo install -d -o "$USER" -g "$USER" /srv/vocabulaire /srv/vocabulaire/releases
+sudo install -d -m 700 /etc/vocabulaire
+sudo install -m 644 vocabulaire.service vocabulaire-backup.service vocabulaire-backup.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable -q vocabulaire.service
+sudo systemctl enable -q --now vocabulaire-backup.timer

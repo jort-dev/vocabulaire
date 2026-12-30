@@ -1,0 +1,25 @@
+[Unit]
+Description=vocabulaire.jort.dev
+Wants=postgresql.service
+After=network.target postgresql.service
+
+[Service]
+User=vocabulaire
+WorkingDirectory=/srv/vocabulaire/current
+ExecStart=/usr/bin/node build/server/index.js
+Environment=NODE_ENV=production
+Environment=DATABASE=vocabulaire
+Environment=PORT=5081
+# GEMINI_API_KEY=...
+EnvironmentFile=-/etc/vocabulaire/env
+Restart=always
+RestartSec=3
+MemoryMax=1G
+CPUQuota=400%
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

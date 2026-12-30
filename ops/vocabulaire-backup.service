@@ -1,0 +1,11 @@
+[Unit]
+Description=Back up the vocabulaire database, with the pictures
+Requires=postgresql.service
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=vocabulaire
+StateDirectory=vocabulaire
+StateDirectoryMode=0700
+ExecStart=/bin/bash -euc 'mkdir -p $STATE_DIRECTORY/backups; cd $STATE_DIRECTORY/backups; f=$(date +%%Y%%m%%d-%%H%%M%%S).dump; pg_dump -Fc vocabulaire > $f.tmp; mv $f.tmp $f; find . -name "*.dump" -mtime +30 -delete'
