@@ -277,7 +277,10 @@ cleanUp();
 setInterval(cleanUp, 24 * 3600_000).unref();
 
 const port = Number(process.env.PORT ?? 5081);
-const server = app.listen(port, '127.0.0.1', () => console.log(`Vocabulaire on http://127.0.0.1:${port}`));
+const server = app.listen(port, '127.0.0.1', (error) => {
+  if (error) throw error; // for example when the port is taken
+  console.log(`Vocabulaire on http://127.0.0.1:${port}`);
+});
 for (const signal of ['SIGTERM', 'SIGINT'] as const) {
   process.on(signal, () => {
     server.close(() => pool.end().then(() => process.exit()));
